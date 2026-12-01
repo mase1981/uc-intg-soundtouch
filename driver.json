@@ -1,6 +1,6 @@
 {
   "driver_id": "uc_intg_soundtouch",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "min_core_api": "0.22.0",
   "name": {
     "en": "Bose SoundTouch"
@@ -15,7 +15,7 @@
     "url": "https://github.com/mase1981"
   },
   "home_page": "https://github.com/mase1981/uc-intg-soundtouch",
-  "release_date": "2026-07-26",
+  "release_date": "2026-12-01",
   "setup_data_schema": {
     "title": {
       "en": "Bose SoundTouch Setup"

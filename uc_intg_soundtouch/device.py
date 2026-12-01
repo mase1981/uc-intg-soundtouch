@@ -64,6 +64,7 @@ class SoundTouchDevice(WebSocketPollingDevice):
         self._volume: dict[str, Any] = {"actual": 0, "target": 0, "muted": False}
         self._presets: list[dict[str, Any]] = []
         self._sources: list[dict[str, Any]] = []
+        self._seeded: bool = False
 
     # -- identity ------------------------------------------------------
     @property
@@ -242,6 +243,12 @@ class SoundTouchDevice(WebSocketPollingDevice):
         self._sources = await self._client.get_sources()
         self._recompute_state()
 
+    async def _seed_extras(self) -> None:
+        self._info = await self._client.get_info()
+        self._presets = await self._client.get_presets()
+        self._sources = await self._client.get_sources()
+        self._seeded = True
+
     # -- WebSocket -----------------------------------------------------
     async def create_websocket(self) -> Any:
         self._ws = await self._client.ws_connect()
@@ -315,6 +322,8 @@ class SoundTouchDevice(WebSocketPollingDevice):
         try:
             self._now_playing = await self._client.get_now_playing()
             self._volume = await self._client.get_volume()
+            if not self._seeded:
+                await self._seed_extras()
             self._recompute_state()
             self.push_update()
         except Exception as err:  # pylint: disable=broad-exception-caught
@@ -327,5 +336,6 @@ class SoundTouchDevice(WebSocketPollingDevice):
     async def disconnect(self, stop_polling: bool | None = None) -> None:
         await super().disconnect(stop_polling=stop_polling)
         if stop_polling:
+            self._seeded = False
             await self._client.close()
             self._state = STATE_UNAVAILABLE
